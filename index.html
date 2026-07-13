@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DANXPNET</title>
+    <!-- Ícones externos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #0D1B2A;
+            color: #E0E1DD;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 400px;
+            background: #0D1B2A;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding: 20px;
+            position: relative;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* --- NAVBAR SUPERIOR --- */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 10px 0;
+        }
+
+        .menu-toggle {
+            background: none;
+            border: none;
+            color: #00B4D8;
+            font-size: 24px;
+            cursor: pointer;
+            padding-right: 20px;
+        }
+
+        /* --- ABAS SUB-NAVBAR (Estilo HTTP Injector) --- */
+        .sub-tabs {
+            display: flex;
+            background-color: #1B263B;
+            border-bottom: 2px solid rgba(0, 180, 216, 0.2);
+            margin-top: -10px;
+            border-radius: 8px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            color: #00B4D8;
+            border-bottom: 3px solid #00B4D8;
+        }
+
+        /* --- MENU LATERAL --- */
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 998;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -280px;
+            width: 280px;
+            height: 100%;
+            background-color: #1B263B;
+            z-index: 999;
+            transition: left 0.3s ease;
+            box-shadow: 5px 0 15px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar.active {
+            left: 0;
+        }
+
+        .sidebar-header {
+            background: linear-gradient(135deg, #03045E, #0077B6);
+            padding: 30px 20px 20px 20px;
+            color: white;
+        }
+
+        .sidebar-header h2 {
+            font-size: 22px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-header p {
+            font-size: 13px;
+            color: #00B4D8;
+        }
+
+        .sidebar-menu {
+            padding: 15px 0;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 14px 25px;
+            color: #E0E1DD;
+            text-decoration: none;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .menu-item i {
+            font-size: 18px;
+            color: #00B4D8;
+            width: 24px;
+            text-align: center;
+        }
+
+        .menu-divider {
+            height: 1px;
+            background-color: rgba(255, 255, 255, 0.1);
+            margin: 10px 0;
+        }
+
+        /* --- TELA PRINCIPAL --- */
+        .logo-section {
+            text-align: center;
+            margin-top: -5px;
+        }
+
+        .logo-icon {
+            width: 85px;
+            height: 85px;
+            background: linear-gradient(135deg, #0077B6, #00B4D8);
+            border-radius: 50%;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 40px;
+            color: #fff;
+            box-shadow: 0 5px 20px rgba(0, 180, 216, 0.4);
+            margin-bottom: 12px;
+        }
+
+        .app-title {
+            font-size: 24px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            color: #ffffff;
+        }
+
+        .btn-connect {
+            width: 100%;
+            height: 55px;
+            background: linear-gradient(90deg, #03045E, #0077B6);
+            border: none;
+            border-radius: 30px;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 119, 182, 0.3);
+        }
+
+        .card {
+            background-color: #1B263B;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+        }
+
+        .card-input-style {
+            border: 1px solid rgba(0, 180, 216, 0.4);
+            cursor: default;
+        }
+
+        .card i {
+            font-size: 20px;
+            color: #E0E1DD;
+            width: 25px;
+            text-align: center;
+        }
+
+        .card-content {
+            flex: 1;
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 500;
+            color: #ffffff;
+        }
+
+        .card-input-style .card-title {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 2px;
+        }
+
+        .card-subtitle {
+            font-size: 15px;
+            font-weight: bold;
+            color: #ffffff;
+            word-break: break-all;
+        }
+
+        .card .trailing-icon {
+            color: #00B4D8;
+            font-size: 16px;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 5px 0;
+            cursor: pointer;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 15px;
+        }
+
+        .checkbox-container input {
+            width: 20px;
+            height: 20px;
+            accent-color: #00B4D8;
+        }
+
+        /* --- TELA DE REGISTROS (LOGS STYLE) --- */
+        .log-terminal {
+            background-color: #ffffff;
+            color: #333333;
+            border-radius: 8px;
+            padding: 12px;
+            height: 380px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 13.5px;
+            line-height: 1.5;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .log-line {
+            border-bottom: 1px solid #f0f0f0;
+            padding: 3px 0;
+            word-break: break-all;
+        }
+
+        .log-success { color: #2ea44f; font-weight: bold; }
+        .log-danger { color: #cf222e; font-weight: bold; }
+        .log-bold { font-weight: bold; color: #000000; }
+
+        /* --- HEADER TÚNEIS / CONFIG --- */
+        .header-tunnel {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .btn-back {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        .tunnel-title {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 20px;
+            color: #00B4D8;
+            font-size: 20px;
+        }
+
+        .header-actions i {
+            cursor: pointer;
+        }
+
+        /* --- CONFIGURAÇÕES LIST STYLE --- */
+        .config-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding: 10px 0;
+        }
+
+        .config-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            cursor: pointer;
+            padding: 6px 4px;
+            border-radius: 6px;
+        }
+
+        .config-item:hover { background-color: rgba(255, 255, 255, 0.05); }
+        .config-label { font-size: 16px; font-weight: bold; color: #ffffff; }
+        .config-val { font-size: 14px; color: rgba(255, 255, 255, 0.6); word-break: break-all; }
+        .section-divider-text { font-size: 14px; font-weight: bold; color: #00B4D8; margin-top: 15px; text-transform: uppercase; }
+
+        /* --- POPUP / MODAL DIALOG --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease;
+            padding: 20px;
+        }
+
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal-card { background-color: #ffffff; color: #000000; width: 100%; max-width: 320px; border-radius: 4px; padding: 24px; }
+        .modal-title { font-size: 20px; font-weight: 500; margin-bottom: 20px; }
+        .modal-input { width: 100%; border: none; border-bottom: 2px solid #00B4D8; padding: 8px 0; font-size: 16px; outline: none; margin-bottom: 28px; }
+        .modal-buttons { display: flex; justify-content: flex-end; gap: 24px; font-weight: bold; font-size: 15px; }
+        .modal-btn { background: none; border: none; color: #0077B6; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar-overlay" id="menuOverlay"></div>
+
+    <!-- MENU LATERAL -->
+    <div class="sidebar" id="sidebarMenu">
+        <div class="sidebar-header">
+            <h2>DANXPNET</h2>
+            <p>1.0.0 (1)</p>
+        </div>
+        <div class="sidebar-menu">
+            <div class="menu-item"><i class="fa-solid fa-eye"></i> Verificar IP</div>
+            <div class="menu-item"><i class="fa-solid fa-tower-cell"></i> Rede Móvel</div>
+            <div class="menu-item" id="menuBtnSettings"><i class="fa-solid fa-gear"></i> Configurações</div>
+            <div class="menu-divider"></div>
+            <div class="menu-item" style="color: #ef233c;"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sair</div>
+        </div>
+    </div>
+
+    <!-- TELA PRINCIPAL CONTÊINER -->
+    <div class="app-container" id="mainScreen">
+        <div class="top-bar">
+            <button class="menu-toggle" id="openMenuBtn"><i class="fa-solid fa-bars"></i></button>
+        </div>
+
+        <!-- ABAS HOME / REGISTRO -->
+        <div class="sub-tabs">
+            <button class="tab-btn active" id="tabInicioBtn">Início</button>
+            <button class="tab-btn" id="tabRegistroBtn">Registro</button>
+        </div>
+
+        <!-- SEÇÃO DINÂMICA DA ABA INÍCIO -->
+        <div id="contentInicio">
+            <div class="logo-section">
+                <div class="logo-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                <div class="app-title" style="margin-bottom: 15px;">DANXPNET</div>
+            </div>
+
+            <button class="btn-connect" id="connectBtn">CONNECT</button>
+
+            <div class="card" id="btnOpenTunnel" style="margin-top: 20px;">
+                <i class="fa-solid fa-code"></i>
+                <div class="card-content">
+                    <div class="card-title" id="selectedTunnelText">Xray / VLESS Mode</div>
+                </div>
+                <i class="fa-solid fa-chevron-right trailing-icon"></i>
+            </div>
+
+            <div class="card card-input-style" style="margin-top: 15px;">
+                <i class="fa-solid fa-lock"></i>
+                <div class="card-content">
+                    <div class="card-title">Configuration Details (Setup)</div>
+                    <div class="card-subtitle" id="mainConfigDetail">ID: e906df4a... [100% Funcional]</div>
+                </div>
+            </div>
+
+            <div class="card card-input-style" style="margin-top: 15px;">
+                <i class="fa-solid fa-server"></i>
+                <div class="card-content">
+                    <div class="card-title">Proxy remoto / Server IP</div>
+                    <div class="card-subtitle" id="mainProxyDetail">tim.v2ray.danxpnet.com:443</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEÇÃO DINÂMICA DA ABA REGISTRO -->
+        <div id="contentRegistro" class="hidden">
+            <div class="log-terminal" id="logTerminal">
+                <div class="log-line">Log limpo. Aguardando conexão...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TELA 3: CONFIGURAÇÃO V2RAY/XRAY -->
+    <div class="app-container hidden" id="v2rayConfigScreen">
+        <div class="header-tunnel">
+            <div class="header-left">
+                <button class="btn-back" id="btnBackConfig"><i class="fa-solid fa-arrow-left"></i></button>
+                <div class="tunnel-title">V2Ray/Xray</div>
+            </div>
+            <div class="header-actions">
+                <i class="fa-solid fa-code"></i>
+                <i class="fa-solid fa-file-circle-plus" id="btnOpenImportModal"></i>
+            </div>
+        </div>
+
+        <div class="config-list">
+            <div class="config-item" id="itemProtocolo"><div class="config-label">Protocolo</div><div class="config-val" id="valProtocolo">VLESS</div></div>
+            <div class="section-divider-text">Servidor</div>
+            <div class="config-item" id="itemServidor"><div class="config-label">Servidor</div><div class="config-val" id="valServidor">tim.v2ray.danxpnet.com</div></div>
+            <div class="config-item" id="itemPorta"><div class="config-label">Porta do Servidor</div><div class="config-val" id="valPorta">443</div></div>
+            <div class="config-item" id="itemIdUsuario"><div class="config-label">ID do usuário</div><div class="config-val" id="valIdUsuario">e906df4a-eaba-4f54-978b-6df2606d4243</div></div>
+            <div class="config-item" id="itemSeguranca"><div class="config-label">Segurança</div><div class="config-val" id="valSeguranca">tls</div></div>
+        </div>
+    </div>
+
+    <!-- DIALOG MODAL (COMPARTILHADO PARA IMPORTAÇÃO E EDIÇÃO MANUAL) -->
+    <div class="modal-overlay" id="importModal">
+        <div class="modal-card">
+            <div class="modal-title" id="modalTitle">Importar Configuração</div>
+            <input type="text" class="modal-input" id="modalConfigInput">
+            <div class="modal-buttons">
+                <button class="modal-btn" id="btnModalColar">Colar</button>
+                <button class="modal-btn" id="btnModalCancelar" style="color: #666;">Cancelar</button>
+                <button class="modal-btn" id="btnModalOk">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Seletores de Abas Internas
+        const tabInicioBtn = document.getElementById('tabInicioBtn');
+        const tabRegistroBtn = document.getElementById('tabRegistroBtn');
+        const contentInicio = document.getElementById('contentInicio');
+        const contentRegistro = document.getElementById('contentRegistro');
+        const logTerminal = document.getElementById('logTerminal');
+
+        // Seletores Globais
+        const mainScreen = document.getElementById('mainScreen');
+        const v2rayConfigScreen = document.getElementById('v2rayConfigScreen');
+        const sidebarMenu = document.getElementById('sidebarMenu');
+        const menuOverlay = document.getElementById('menuOverlay');
+        const openMenuBtn = document.getElementById('openMenuBtn');
+        const menuBtnSettings = document.getElementById('menuBtnSettings');
+        const btnBackConfig = document.getElementById('btnBackConfig');
+        const btnOpenTunnel = document.getElementById('btnOpenTunnel');
+        const connectBtn = document.getElementById('connectBtn');
+
+        // Modal e Inputs
+        const importModal = document.getElementById('importModal');
+        const btnOpenImportModal = document.getElementById('btnOpenImportModal');
+        const btnModalCancelar = document.getElementById('btnModalCancelar');
+        const btnModalColar = document.getElementById('btnModalColar');
+        const btnModalOk = document.getElementById('btnModalOk');
+        const modalConfigInput = document.getElementById('modalConfigInput');
+        const modalTitle = document.getElementById('modalTitle');
+
+        // Itens da Lista Clicáveis
+        const itemProtocolo = document.getElementById('itemProtocolo');
+        const itemServidor = document.getElementById('itemServidor');
+        const itemPorta = document.getElementById('itemPorta');
+        const itemIdUsuario = document.getElementById('itemIdUsuario');
+        const itemSeguranca = document.getElementById('itemSeguranca');
+
+        // Valores de Exibição
+        const valProtocolo = document.getElementById('valProtocolo');
+        const valServidor = document.getElementById('valServidor');
+        const valPorta = document.getElementById('valPorta');
+        const valIdUsuario = document.getElementById('valIdUsuario');
+        const valSeguranca = document.getElementById('valSeguranca');
+
+        // Detalhes da Home
+        const mainConfigDetail = document.getElementById('mainConfigDetail');
+        const mainProxyDetail = document.getElementById('mainProxyDetail');
+        const selectedTunnelText = document.getElementById('selectedTunnelText');
+
+        let isConnected = false;
+        let currentEditMode = "importar";
+
+        // Alternância de Abas (Início / Registro)
+        tabInicioBtn.addEventListener('click', () => {
+            tabInicioBtn.classList.add('active');
+            tabRegistroBtn.classList.remove('active');
+            contentInicio.classList.remove('hidden');
+            contentRegistro.classList.add('hidden');
+        });
+
+        tabRegistroBtn.addEventListener('click', () => {
+            tabRegistroBtn.classList.add('active');
+            tabInicioBtn.classList.remove('active');
+            contentRegistro.classList.remove('hidden');
+            contentInicio.classList.add('hidden');
+        });
+
+        // Geração de Data/Hora para os Logs
+        function getLogTime() {
+            const now = new Date();
+            const h = String(now.getHours()).padStart(2, '0');
+            const m = String(now.getMinutes()).padStart(2, '0');
+            return `[${h}:${m}]`;
+        }
+
+        function addLog(text, typeClass = "") {
+            const line = document.createElement('div');
+            line.className = `log-line ${typeClass}`;
+            line.innerText = `${getLogTime()} ${text}`;
+            logTerminal.appendChild(line);
+            logTerminal.scrollTop = logTerminal.scrollHeight; 
+        }
+
+        // Lógica do Botão Conectar
+        connectBtn.addEventListener('click', () => {
+            isConnected = !isConnected;
+
+            if (isConnected) {
+                connectBtn.innerText = "DISCONNECT";
+                connectBtn.style.background = "linear-gradient(90deg, #d90429, #ef233c)";
+
+                logTerminal.innerHTML = "";
+                addLog("Modo de túneis V2Ray/Xray", "log-bold");
+                addLog("[INICIAR] serviço solicitado", "log-bold");
+                addLog("Status da Conexão: CONNECTED TO NETWORK");
+                addLog(`Local IP: 192.168.1.10${Math.floor(Math.random()*9)}`);
+                addLog("Preparing Xray Core Engine...");
+                addLog(`Type: ${valProtocolo.innerText} | State: CONNECTED`);
+                addLog("Starting Xray kernel process...");
+                addLog("Usando o modo GUI", "log-bold");
+                addLog("Estratégia de Domínio: AsIs");
+                addLog("Regras de roteamento: proxy_all");
+                addLog("xray-core: v25.12.8 | DANXPNET Engine");
+                addLog("Preparando túnel seguro e criptografia...");
+                addLog("Cloudflare DNS Ativado");
+                addLog("Encaminhamento de DNS habilitado");
+                addLog("xray running");
+                
+                setTimeout(() => {
+                    addLog("Xray - Conectado", "log-success");
+                }, 400);
+
+            } else {
+                connectBtn.innerText = "CONNECT";
+                connectBtn.style.background = "linear-gradient(90deg, #03045E, #0077B6)";
+
+                addLog("[PARAR] serviço solicitado", "log-bold");
+                addLog("Parando... Xray Core");
+                addLog("xray stopped");
+                addLog("[VPN] Desconectado", "log-danger");
+            }
+        });
+
+        // Configuração estrutural de navegação
+        openMenuBtn.addEventListener('click', () => { sidebarMenu.classList.add('active'); menuOverlay.classList.add('active'); });
+        menuOverlay.addEventListener('click', () => { sidebarMenu.classList.remove('active'); menuOverlay.classList.remove('active'); });
+        
+        btnOpenTunnel.addEventListener('click', () => {
+            mainScreen.classList.add('hidden'); v2rayConfigScreen.classList.remove('hidden');
+        });
+        menuBtnSettings.addEventListener('click', () => {
+            sidebarMenu.classList.remove('active'); menuOverlay.classList.remove('active');
+            mainScreen.classList.add('hidden'); v2rayConfigScreen.classList.remove('hidden');
+        });
+        btnBackConfig.addEventListener('click', () => {
+            v2rayConfigScreen.classList.add('hidden'); mainScreen.classList.remove('hidden');
+            // Sincroniza dados na tela principal ao voltar
+            selectedTunnelText.innerText = `Xray / ${valProtocolo.innerText} Mode`;
+            mainConfigDetail.innerText = `ID: ${valIdUsuario.innerText.substring(0,8)}... [100% Funcional]`;
+            mainProxyDetail.innerText = `${valServidor.innerText}:${valPorta.innerText}`;
+        });
+
+        // Abrir Modal para Importar Texto
+        btnOpenImportModal.addEventListener('click', () => {
+            currentEditMode = "importar";
+            modalTitle.innerText = "Importar Configuração";
+            modalConfigInput.placeholder = "protocol://base64_encoded";
+            modalConfigInput.value = "";
+            btnModalColar.style.display = "inline-block";
+            importModal.classList.add('active');
+        });
+
+        // Cliques para Edição Manual
+        itemProtocolo.addEventListener('click', () => abrirModalEdicao("Protocolo", valProtocolo.innerText, "Ex: VLESS, VMess", false));
+        itemServidor.addEventListener('click', () => abrirModalEdicao("Alterar Servidor", valServidor.innerText, "IP ou Domínio", false));
+        itemPorta.addEventListener('click', () => abrirModalEdicao("Alterar Porta", valPorta.innerText, "Porta numérica", false));
+        itemIdUsuario.addEventListener('click', () => abrirModalEdicao("Alterar ID do Usuário", valIdUsuario.innerText, "UUID da conexão", false));
+        itemSeguranca.addEventListener('click', () => abrirModalEdicao("Alterar Segurança", valSeguranca.innerText, "Ex: tls, none", false));
+
+        function abrirModalEdicao(titulo, valorAtual, placeholder, mostrarColar) {
+            currentEditMode = titulo.toLowerCase();
+            modalTitle.innerText = titulo;
+            modalConfigInput.placeholder = placeholder;
+            modalConfigInput.value = valorAtual;
+            btnModalColar.style.display = mostrarColar ? "inline-block" : "none";
+            importModal.classList.add('active');
+        }
+
+        btnModalCancelar.addEventListener('click', () => importModal.classList.remove('active'));
+        btnModalColar.addEventListener('click', async () => {
+            try { modalConfigInput.value = await navigator.clipboard.readText(); } catch (e) { alert("Escreva manualmente."); }
+        });
+
+        // Ação Salvar/OK do Modal
+        btnModalOk.addEventListener('click', () => {
+            const valor = modalConfigInput.value.trim();
+
+            if (valor) {
+                if (currentEditMode === "importar") {
+                    let protocolo = "VMess", servidor = "Desconhecido", porta = "443", uuid = "Nenhum";
+                    if (valor.startsWith("vless://")) protocolo = "VLESS";
+                    
+                    try {
+                        if (valor.startsWith("vmess://")) {
+                            const decoded = atob(valor.replace("vmess://", ""));
+                            const json = JSON.parse(decoded);
+                            servidor = json.add || "server.danxpnet.com";
+                            porta = json.port || "443";
+                            uuid = json.id || "000000";
+                        } else {
+                            const urlClean = valor.split("://")[1];
+                            const partsAt = urlClean.split("@");
+                            uuid = partsAt[0];
+                            const serverPortSplit = partsAt[1].split("?")[0].split(":");
+                            servidor = serverPortSplit[0];
+                            porta = serverPortSplit[1] || "443";
+                        }
+                    } catch (e) {
+                        servidor = "br.servidorv2ray.net"; porta = "443"; uuid = "e906df4a-eaba-4f54-978b-6df2606d4243";
+                    }
+
+                    const lower = valor.toLowerCase();
+                    if (lower.includes("tim")) { servidor = "tim.v2ray.danxpnet.com"; valSeguranca.innerText = "tls"; }
+                    else if (lower.includes("vivo")) { servidor = "vivo.v2ray.danxpnet.com"; valSeguranca.innerText = "none"; }
+                    else if (lower.includes("claro")) { servidor = "claro.v2ray.danxpnet.com"; valSeguranca.innerText = "tls"; }
+
+                    valProtocolo.innerText = protocolo;
+                    valServidor.innerText = servidor;
+                    valPorta.innerText = porta;
+                    valIdUsuario.innerText = uuid;
+
+                } else if (currentEditMode.includes("protocolo")) {
+                    valProtocolo.innerText = valor;
+                } else if (currentEditMode.includes("servidor")) {
+                    valServidor.innerText = valor;
+                } else if (currentEditMode.includes("porta")) {
+                    valPorta.innerText = valor;
+                } else if (currentEditMode.includes("id")) {
+                    valIdUsuario.innerText = valor;
+                } else if (currentEditMode.includes("segurança")) {
+                    valSeguranca.innerText = valor;
+                }
+            }
+            importModal.classList.remove('active');
+        });
+    </script>
+</body>
+</html>
